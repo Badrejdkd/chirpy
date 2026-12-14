@@ -1,0 +1,43 @@
+/* Trois zones : en-tête en haut, contenu au centre, barre latérale à droite. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-areas:
+    "header header"
+    "main sidebar";
+  gap: var(--space-5);
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+
+.layout__header {
+  grid-area: header;
+}
+
+.layout__main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.layout__sidebar {
+  grid-area: sidebar;
+  align-self: start;
+  position: sticky;
+  top: var(--space-5);
+}
+
+/* Petits écrans : une seule colonne, la barre latérale passe sous le fil. */
+@media (max-width: 820px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header"
+      "main"
+      "sidebar";
+  }
+
+  .layout__sidebar {
+    position: static;
+  }
+}
