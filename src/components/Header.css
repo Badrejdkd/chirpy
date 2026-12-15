@@ -27,3 +27,17 @@
 .header__tagline {
   color: var(--color-muted);
 }
+
+.header__following {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Petits écrans : le compteur passe à la ligne, aligné à gauche comme le reste. */
+@media (max-width: 820px) {
+  .header__following {
+    margin-left: 0;
+  }
+}
