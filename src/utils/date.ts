@@ -6,16 +6,14 @@ const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
   ["day", 60 * 60 * 24],
   ["hour", 60 * 60],
   ["minute", 60],
-  ["second", 1],
 ];
 
-// numeric: "auto" donne « hier », « avant-hier », « maintenant »…
-// plutôt que « il y a 1 jour », « il y a 0 seconde ».
+// numeric: "auto" donne « hier », « avant-hier »… plutôt que « il y a 1 jour ».
 const rtf = new Intl.RelativeTimeFormat("fr", { numeric: "auto" });
 
 /**
- * Formate une date ISO en temps relatif : « il y a 2 heures », « hier »,
- * « il y a 3 jours ».
+ * Formate une date ISO en temps relatif : « à l'instant » (moins d'une minute),
+ * « il y a 2 heures », « hier », « il y a 3 jours ».
  *
  * Fonction pure : même entrée, même sortie, aucun effet de bord.
  * C'est pour ça que `now` est un paramètre (on peut le fixer dans un test).
@@ -36,5 +34,5 @@ export function formatRelativeTime(iso: string, now: Date = new Date()): string 
     }
   }
 
-  return rtf.format(0, "second"); // « maintenant »
+  return "à l'instant";
 }
