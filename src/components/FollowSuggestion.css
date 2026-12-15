@@ -27,19 +27,3 @@
   color: var(--color-muted);
   font-size: var(--font-size-small);
 }
-
-.follow-suggestion__button {
-  flex-shrink: 0;
-  padding: 6px 14px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: var(--color-text);
-  color: var(--color-surface);
-  font-size: var(--font-size-small);
-  font-weight: 650;
-  transition: background-color 0.15s;
-}
-
-.follow-suggestion__button:hover {
-  background: var(--color-accent);
-}

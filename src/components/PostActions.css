@@ -30,6 +30,25 @@
   color: var(--color-like);
 }
 
+/* Post liké : le cœur est rouge et rempli. */
+.post-actions__button--like[aria-pressed="true"] {
+  color: var(--color-like);
+}
+
+.post-actions__button--like[aria-pressed="true"] .post-actions__icon {
+  fill: currentColor;
+}
+
+/* « Supprimer » est poussé à droite, loin du bouton like. */
+.post-actions__button--delete {
+  margin-left: auto;
+}
+
+.post-actions__button--delete:hover {
+  background: var(--color-like-soft);
+  color: var(--color-danger);
+}
+
 .post-actions__icon {
   width: 18px;
   height: 18px;
