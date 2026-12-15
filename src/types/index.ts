@@ -14,6 +14,7 @@ interface BasePost {
   createdAt: string; // date ISO 8601, ex. "2026-12-14T08:30:00Z"
   likes: number;
   comments: number;
+  likedByMe: boolean; // est-ce que l'utilisateur connecté a liké ce post ?
 }
 
 export interface TextPost extends BasePost {
@@ -29,3 +30,7 @@ export interface ImagePost extends BasePost {
 // Union discriminée sur `kind` : TypeScript n'autorise `post.imageUrl`
 // qu'après avoir vérifié `post.kind === "image"`.
 export type Post = TextPost | ImagePost;
+
+// Les deux façons de trier le fil. Une union plutôt qu'un string :
+// une faute de frappe ("populaire") devient une erreur de compilation.
+export type SortMode = "recent" | "popular";
