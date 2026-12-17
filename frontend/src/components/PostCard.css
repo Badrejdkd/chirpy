@@ -1,0 +1,75 @@
+/* Carte d'un post : PostHeader, PostBody et PostActions vivent dedans. */
+.post-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration) var(--ease);
+  animation: post-in 240ms var(--ease) both; /* apparition douce d'un post ajouté (jour 2) */
+}
+
+.post-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+@keyframes post-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* --- PostHeader --- */
+.post-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.post-card__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.post-card__name {
+  font-weight: 500;
+}
+
+.post-card__sub {
+  font-size: 14px;
+  color: var(--c-text-muted);
+}
+
+/* --- PostBody --- */
+.post-card__body {
+  font-size: 16px;
+  white-space: pre-wrap; /* respecte les retours à la ligne saisis */
+  overflow-wrap: anywhere; /* coupe les URL et mots très longs */
+}
+
+
+/* Erreur d'une action sur la carte (jour 3) */
+.post-card__error {
+  font-size: 14px;
+  color: var(--c-error);
+}
+
+.post-card[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+/* Mode édition (jour 3) */
+.post-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.post-editor .post-form__footer {
+  justify-content: flex-end;
+}
