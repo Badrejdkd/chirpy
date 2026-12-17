@@ -55,11 +55,11 @@ cd backend && npm install && DELAY_MS=400 npm run dev
 
 # terminal 2
 cd frontend && npm install
-cp .env.example .env.local   # puis coller le token d'alice dans VITE_DEV_TOKEN
+cp .env.example .env.local   # configuration de l'URL du backend
 npm run dev
 ```
 
-Le backend régénère les identifiants à chaque redémarrage : après un redémarrage, refaire le login d'alice, mettre à jour `VITE_DEV_TOKEN` et relancer `npm run dev`.
+Le backend régénère les identifiants à chaque redémarrage : se reconnecter depuis /login.
 
 - Partie 1 : `src/env.d.ts`, `src/api/client.ts` (seul `fetch` du projet), types alignés sur l'API (`author` objet, `likedByMe`, `bookmarkedByMe` ; plus d'image ni de commentaires).
 - Partie 2 : `usePosts` v1 avec `useEffect`, `AbortController` et gestion de l'`AbortError` (commit dédié).
@@ -68,5 +68,21 @@ Le backend régénère les identifiants à chaque redémarrage : après un redé
 - E2 `useUpdatePost` + `PostEditor` : édition locale à la carte, textarea contrôlée, `PostSchema`, « Annuler » sans appel serveur.
 - E3 `useToggleBookmark` : signet avec `aria-pressed`, filtre « Favoris » dérivé de `bookmarkedByMe`.
 - Bonus 1 : like optimiste (`onMutate` / `onError` / `onSettled`).
-- Bonus 3 : `src/api/auth.ts` lit le token dans `localStorage` (`chirpy.token`), avec repli sur `VITE_DEV_TOKEN`.
 - Les suggestions « Qui suivre » sont les auteurs du fil (l'API n'a pas de liste d'utilisateurs) ; les abonnements restent un état local (pas de route côté serveur).
+
+## TP4 — pages et authentification
+
+React Router fournit /feed, /login, /register, /profile/:username et la page 404.
+AuthProvider utilise un contexte et useReducer (loading, anon, authed).
+La session est vérifiée avec /auth/me à chaque rechargement.
+Les routes protégées mémorisent la destination, y compris sa recherche et son ancre.
+L'inscription valide les champs avec Zod et affiche les erreurs du backend.
+Les noms des auteurs et les suggestions sont des liens vers leurs profils.
+Le fil et le profil partagent la query ["posts"].
+Le cache est vidé lors des changements de session ; une réponse 401 avec un
+token courant déclenche la déconnexion. Les liens de navigation actifs sont stylés.
+
+Vérifié : build, lint, connexion invalide, connexion Alice, restauration après
+actualisation, retour au profil Bob, déconnexion, connexion Bob, validation des
+trois champs, inscription en doublon, nouveau compte, profil vide, création dans
+le fil visible sur le profil sans actualisation, redirection depuis /login et 404.

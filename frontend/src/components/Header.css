@@ -27,3 +27,4 @@
   font-size: 14px;
   color: var(--c-text-muted);
 }
+.header { flex-wrap: wrap; } .header__logo { text-decoration: none; } .header__nav { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); } .header__nav a.active { color: var(--c-primary); font-weight: 600; text-decoration-thickness: 2px; }
