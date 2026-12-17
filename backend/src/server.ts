@@ -34,9 +34,9 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
 });
 
 seed();
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   // eslint-disable-next-line no-console
-  console.log(`Chirpy backend prêt sur http://localhost:${PORT}`);
+  console.log(`Chirpy backend prêt sur http://localhost:${(server.address() as { port: number }).port}`);
   if (Number(process.env.DELAY_MS ?? 0) > 0) {
     // eslint-disable-next-line no-console
     console.log(`  Latence artificielle : ${process.env.DELAY_MS} ms`);

@@ -19,7 +19,9 @@ Dans un second terminal :
 Ouvrir http://localhost:5173 (adresse autorisée par le CORS du backend).
 Se connecter avec alice / alice123 ou bob / bob123, ou créer un compte.
 Aucun token à copier : la session est restaurée après actualisation.
-Le backend stocke ses données en mémoire ; son redémarrage invalide les sessions.
+Le backend conserve les données dans backend/data/chirpy.sqlite. Les comptes, posts,
+likes et favoris survivent aux redémarrages. Les sessions restent valides pendant
+7 jours, à condition de conserver la même base et le même JWT_SECRET.
 
 ## Pages et fonctionnalités
 
@@ -40,3 +42,19 @@ Dans frontend : npm run build et npm run lint.
 Parcours manuels : accès protégé, mauvais mot de passe, connexion, F5,
 déconnexion/changement d'utilisateur, retour au profil demandé, inscription
 invalide et doublon, création d'un post visible sur son profil.
+
+## Stockage SQLite
+
+Node.js 24 ou plus est nécessaire. La base est créée automatiquement au démarrage.
+Les comptes de démonstration sont insérés seulement à la première initialisation.
+Le fichier SQLite et ses fichiers annexes sont exclus de Git.
+
+DB_PATH permet de choisir un autre fichier ; par défaut le chemin est toujours
+backend/data/chirpy.sqlite, quel que soit le dossier depuis lequel le serveur démarre.
+Pour sauvegarder, arrêter le backend et copier le dossier backend/data.
+
+Les comptes créés avec l'ancien stockage en mémoire ne sont pas importés :
+les recréer une fois après cette migration. Le token reste dans le localStorage
+du navigateur ; les comptes et les hashes de mots de passe sont dans SQLite.
+
+Tests de persistance : dans backend, exécuter npm test.

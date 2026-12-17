@@ -59,7 +59,7 @@ cp .env.example .env.local   # configuration de l'URL du backend
 npm run dev
 ```
 
-Le backend régénère les identifiants à chaque redémarrage : se reconnecter depuis /login.
+Le backend utilise désormais SQLite : les comptes et les sessions sont conservés après redémarrage.
 
 - Partie 1 : `src/env.d.ts`, `src/api/client.ts` (seul `fetch` du projet), types alignés sur l'API (`author` objet, `likedByMe`, `bookmarkedByMe` ; plus d'image ni de commentaires).
 - Partie 2 : `usePosts` v1 avec `useEffect`, `AbortController` et gestion de l'`AbortError` (commit dédié).
