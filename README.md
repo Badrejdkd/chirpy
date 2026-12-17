@@ -1,33 +1,42 @@
-# Chirpy
+# Chirpy — TP Jour 4
 
-Mini réseau social du cours React JS — M2 MBDS.
+Mini réseau social React / TypeScript, avec React Router et TanStack Query.
 
-```
-chirpy/
-├── frontend/   Vite + React 19 + TypeScript + TanStack Query
-└── backend/    Express + TypeScript, données en mémoire
-```
+## Démarrage
 
-## Lancer le projet
+Dans un premier terminal PowerShell :
+    cd backend
+    npm install
+    $env:DELAY_MS=400
+    npm run dev
 
-```bash
-# terminal 1 — API sur http://localhost:3001
-cd backend
-npm install
-DELAY_MS=400 npm run dev          # PowerShell : $env:DELAY_MS=400; npm run dev
+Dans un second terminal :
+    cd frontend
+    npm install
+    Copy-Item .env.example .env.local
+    npm run dev
 
-# terminal 2 — récupérer le token d'alice
-curl -s -X POST http://localhost:3001/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"alice","password":"alice123"}'
+Ouvrir http://localhost:5173 (adresse autorisée par le CORS du backend).
+Se connecter avec alice / alice123 ou bob / bob123, ou créer un compte.
+Aucun token à copier : la session est restaurée après actualisation.
+Le backend stocke ses données en mémoire ; son redémarrage invalide les sessions.
 
-# terminal 2 — front sur http://localhost:5173
-cd frontend
-npm install
-cp .env.example .env.local        # coller le token dans VITE_DEV_TOKEN
-npm run dev
-```
+## Pages et fonctionnalités
 
-Le backend régénère ses identifiants à chaque redémarrage : refaire le login et mettre à jour `VITE_DEV_TOKEN` après chaque redémarrage.
+- /feed : fil protégé, recherche, tri, favoris et création de posts.
+- /login : connexion et retour à la page demandée.
+- /register : validation Zod par champ, erreurs serveur et connexion automatique.
+- /profile/:username : posts de l'auteur, bio, nombre de posts et likes reçus.
+- Page 404, liens actifs et déconnexion sur une réponse 401 authentifiée.
 
-Détails : [`frontend/README.md`](frontend/README.md) (contenu de chaque TP) et [`backend/README.md`](backend/README.md) (routes de l'API).
+Le fil et le profil utilisent la même query ["posts"]. La création invalide cette
+query : le nouveau post apparaît donc aussi sur le profil sans recharger.
+Le cache est vidé à chaque connexion, inscription et déconnexion pour ne pas
+conserver les likes ou favoris de l'utilisateur précédent.
+
+## Vérifications
+
+Dans frontend : npm run build et npm run lint.
+Parcours manuels : accès protégé, mauvais mot de passe, connexion, F5,
+déconnexion/changement d'utilisateur, retour au profil demandé, inscription
+invalide et doublon, création d'un post visible sur son profil.
