@@ -1,7 +1,7 @@
 # Chirpy — backend
 
 Backend Express + TypeScript du fil rouge Chirpy (cours React JS — M2 MBDS).
-Données en mémoire : tout repart du seed à chaque redémarrage.
+Données persistantes dans data/chirpy.sqlite, avec SQLite intégré à Node.js 24.
 
 Basé sur le backend fourni par le cours, avec les routes dont le TP3 (partie 4) a besoin : suppression, édition et favoris.
 
@@ -47,3 +47,36 @@ interface PostView {
   bookmarkedByMe: boolean; // false si anonyme
 }
 ```
+
+## Base de données
+
+Le module utilisé est [node:sqlite](https://nodejs.org/download/release/v24.12.0/docs/api/sqlite.html).
+Aucun serveur de base de données séparé à installer.
+Node 24 peut afficher un avertissement ExperimentalWarning pour ce module.
+
+Tables : users (comptes et hashes), posts, likes, bookmarks et metadata
+(marqueur d'initialisation). Les noms d'utilisateur sont uniques sans distinction
+de casse. Les requêtes utilisent des paramètres et les clés étrangères assurent
+la suppression des réactions lorsqu'un post est supprimé.
+
+Le seed est transactionnel et exécuté une seule fois, même si tous les posts
+sont supprimés ensuite. Les identifiants utilisateurs et les sessions JWT sont
+donc conservés après redémarrage. Garder le même JWT_SECRET pour que les sessions
+existantes restent valides (durée : 7 jours).
+
+Variables facultatives :
+- DB_PATH : chemin de la base SQLite (un chemin relatif est relatif au terminal).
+- JWT_SECRET : secret de signature des sessions.
+- PORT : port HTTP (3001 par défaut).
+- DELAY_MS : latence artificielle du TP.
+
+La base locale et les fichiers WAL/SHM ne sont pas versionnés. Pour une sauvegarde,
+arrêter le serveur et copier le dossier data. Ne pas supprimer la base pour un
+redémarrage ordinaire.
+
+## Vérification
+
+npm test compile le backend puis lance un test HTTP sur une base temporaire :
+inscription, doublon, mauvais mot de passe, accès interdit, création, modification,
+likes, favoris, redémarrages, conservation du token et suppression en cascade.
+La base de l'application n'est pas utilisée par ce test.

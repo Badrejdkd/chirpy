@@ -17,10 +17,10 @@ const createPostSchema = z.object({
 });
 
 router.get("/", optionalAuth, (req, res) => {
-  const posts = Array.from(store.posts.values())
+  const posts = store.listPosts()
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((p) => {
-      const author = store.users.get(p.authorId);
+      const author = store.getUser(p.authorId);
       if (!author) {
         throw new Error(`auteur ${p.authorId} introuvable`);
       }
@@ -30,12 +30,12 @@ router.get("/", optionalAuth, (req, res) => {
 });
 
 router.get("/:id", optionalAuth, (req, res) => {
-  const post = store.posts.get(req.params.id);
+  const post = store.getPost(req.params.id);
   if (!post) {
     res.status(404).json({ error: "Post introuvable" });
     return;
   }
-  const author = store.users.get(post.authorId);
+  const author = store.getUser(post.authorId);
   if (!author) {
     res.status(500).json({ error: "Auteur manquant" });
     return;
@@ -50,7 +50,7 @@ router.post("/", optionalAuth, requireAuth, (req, res) => {
     return;
   }
   const authorId = req.auth!.sub;
-  const author = store.users.get(authorId);
+  const author = store.getUser(authorId);
   if (!author) {
     res.status(401).json({ error: "Utilisateur introuvable" });
     return;
@@ -63,14 +63,14 @@ router.post("/", optionalAuth, requireAuth, (req, res) => {
     likedBy: [],
     bookmarkedBy: [],
   };
-  store.posts.set(post.id, post);
+  store.insertPost(post);
   res.status(201).json(toPostView(post, author, authorId));
 });
 
 // Le post existe-t-il, et l'utilisateur connecté en est-il l'auteur ?
 // Renvoie le post, ou envoie l'erreur (404 / 403) et renvoie undefined.
 function findOwnPost(req: Request, res: Response) {
-  const post = store.posts.get(req.params.id);
+  const post = store.getPost(req.params.id);
   if (!post) {
     res.status(404).json({ error: "Post introuvable" });
     return undefined;
@@ -85,7 +85,7 @@ function findOwnPost(req: Request, res: Response) {
 router.delete("/:id", optionalAuth, requireAuth, (req, res) => {
   const post = findOwnPost(req, res);
   if (!post) return;
-  store.posts.delete(post.id);
+  store.deletePost(post.id);
   res.status(204).end();
 });
 
@@ -98,56 +98,47 @@ router.patch("/:id", optionalAuth, requireAuth, (req, res) => {
     res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Payload invalide" });
     return;
   }
-  const author = store.users.get(post.authorId);
+  const author = store.getUser(post.authorId);
   if (!author) {
     res.status(500).json({ error: "Auteur manquant" });
     return;
   }
+  store.updatePost(post.id, parsed.data.content);
   post.content = parsed.data.content;
   res.json(toPostView(post, author, req.auth!.sub));
 });
 
 router.post("/:id/like", optionalAuth, requireAuth, (req, res) => {
-  const post = store.posts.get(req.params.id);
+  const post = store.getPost(req.params.id);
   if (!post) {
     res.status(404).json({ error: "Post introuvable" });
     return;
   }
-  const author = store.users.get(post.authorId);
+  const author = store.getUser(post.authorId);
   if (!author) {
     res.status(500).json({ error: "Auteur manquant" });
     return;
   }
   const userId = req.auth!.sub;
-  const idx = post.likedBy.indexOf(userId);
-  if (idx >= 0) {
-    post.likedBy.splice(idx, 1);
-  } else {
-    post.likedBy.push(userId);
-  }
-  res.json(toPostView(post, author, userId));
+  const updated = store.toggleReaction("likes", post.id, userId);
+  res.json(toPostView(updated, author, userId));
 });
 
 // Bascule : ajoute ou retire le post des favoris de l'utilisateur connecté.
 router.post("/:id/bookmark", optionalAuth, requireAuth, (req, res) => {
-  const post = store.posts.get(req.params.id);
+  const post = store.getPost(req.params.id);
   if (!post) {
     res.status(404).json({ error: "Post introuvable" });
     return;
   }
-  const author = store.users.get(post.authorId);
+  const author = store.getUser(post.authorId);
   if (!author) {
     res.status(500).json({ error: "Auteur manquant" });
     return;
   }
   const userId = req.auth!.sub;
-  const idx = post.bookmarkedBy.indexOf(userId);
-  if (idx >= 0) {
-    post.bookmarkedBy.splice(idx, 1);
-  } else {
-    post.bookmarkedBy.push(userId);
-  }
-  res.json(toPostView(post, author, userId));
+  const updated = store.toggleReaction("bookmarks", post.id, userId);
+  res.json(toPostView(updated, author, userId));
 });
 
 export default router;
